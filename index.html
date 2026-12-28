@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PERFUMES LA FÓRMULA · Alta Perfumería 30 ml</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/home.css" />
+</head>
+<body class="page-home">
+  <div class="app-shell">
+    <!-- Header de 1 fila compartido -->
+    <div id="appHeaderHost"></div>
+
+    <main class="main-content">
+      <div id="configAlertBanner" class="config-alert-banner" role="alert"></div>
+
+      <!-- 1. HERO FULL-BLEED ("LA QUÍMICA DE LA ATRACCIÓN") -->
+      <section class="brand-hero" aria-label="Colección principal">
+        <img id="heroCampaignBg" class="brand-hero-bg-img" src="" alt="" style="display: none;" />
+        <div class="brand-hero-overlay" aria-hidden="true"></div>
+
+        <div class="brand-hero-inner">
+          <div class="brand-hero-copy">
+            <h1 id="heroTitle" class="brand-hero-title">LA QUÍMICA DE<br/>LA ATRACCIÓN</h1>
+            <p id="heroSubtitle" class="brand-hero-subtitle">Alta Perfumería en 30 ml · Extrait &amp; Essentiel</p>
+
+            <div class="hero-pills-row">
+              <span class="hero-glass-pill">Fijación de 6 a 8 Horas</span>
+              <span class="hero-glass-pill">Probador en tu Puerta</span>
+              <span class="hero-glass-pill">Personalizable</span>
+            </div>
+
+            <div class="hero-cta-row">
+              <a href="tienda.html" class="btn-outline-light">
+                <span>Ver Catálogo</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <button type="button" class="btn-turquesa" onclick="PLF.openTestModal()">
+                <span>Test Olfativo (30s)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="brand-hero-right">
+            <div id="heroBottleCenterpiece" class="hero-bottle-centerpiece"></div>
+            <div id="heroFeaturedCardHost"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FRANJA DE CONFIANZA SOFT ICE + 4 TARJETAS BLANCAS -->
+      <section class="trust-strip-band" aria-label="Beneficios y garantías">
+        <div class="trust-strip-grid">
+          <div class="trust-pill-card">
+            <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+            <span>Probador en Puerta</span>
+          </div>
+          <div class="trust-pill-card">
+            <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Doble Fijación Opcional</span>
+          </div>
+          <div class="trust-pill-card">
+            <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+            <span>Refuerzo con Feromonas</span>
+          </div>
+          <button type="button" class="trust-pill-card is-clickable" onclick="PLF.openBcvModal()">
+            <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            <span>Envíos en Barquisimeto</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. EXPLORA NUESTROS UNIVERSOS OLFATIVOS -->
+      <section class="universes-section" aria-label="Universos olfativos">
+        <div class="container-inner">
+          <div class="section-head-center">
+            <h2 class="section-heading-main">Explora Nuestros Universos Olfativos</h2>
+            <p class="section-sub-main">Encuentra tu familia de fragancias ideal</p>
+          </div>
+          <div id="homeUniversesGrid" class="universes-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4. SPLIT 50/50 (ARMA TU DÚO O TRÍO | TEST OLFATIVO 30 SEG) -->
+      <section class="split-promo-band" id="guia" aria-label="Combos y Test Olfativo">
+        <!-- Mitad Izquierda: Soft Ice -->
+        <div class="split-half is-duo">
+          <div class="split-half-inner">
+            <div class="split-copy">
+              <h2 class="split-heading">Arma tu Dúo o Trío</h2>
+              <p class="split-kicker">Arma tu combo personalizado</p>
+              <div id="splitDuoPrices" class="split-price-lines">
+                <span>DÚO (2× 30 ml)</span>
+                <span>TRÍO (3× 30 ml)</span>
+              </div>
+              <button type="button" class="btn-primary" onclick="PLF.openDuoModal('duo')">
+                <span>Armar Dúo / Trío</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div id="splitDuoTrayVisual" class="duo-tray-visual" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Mitad Derecha: Deep Brand Teal -->
+        <div class="split-half is-quiz">
+          <div class="split-half-inner">
+            <div class="split-copy">
+              <h2 class="split-heading">¿No sabes qué fragancia elegir?</h2>
+              <p class="split-quiz-desc">
+                Haz nuestro Test Olfativo en 30 segundos y descubre tu fórmula ideal
+              </p>
+              <button type="button" class="btn-turquesa" onclick="PLF.openTestModal()">
+                <span>Iniciar Test de 30 Seg</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="quiz-preview-visual" aria-hidden="true">
+              <div class="quiz-mini-card">
+                <span class="quiz-mini-title">Quiz</span>
+                <div class="quiz-mini-row"><span class="quiz-mini-dot is-on"></span><span class="quiz-mini-line"></span></div>
+                <div class="quiz-mini-row"><span class="quiz-mini-dot"></span><span class="quiz-mini-line"></span></div>
+                <div class="quiz-mini-row"><span class="quiz-mini-dot"></span><span class="quiz-mini-line"></span></div>
+                <span class="quiz-mini-btn">Resultado</span>
+              </div>
+              <div id="splitQuizBottles" class="quiz-bottles-pair"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. LOS MÁS VENDIDOS · FRAGANCIAS ÍCONO -->
+      <section class="bestsellers-section" id="mas-vendidos" aria-label="Los más vendidos">
+        <div class="container-inner">
+          <div class="section-head-center">
+            <h2 class="section-heading-main">Los Más Vendidos · Fragancias Ícono</h2>
+            <p class="section-sub-main">Las tendencias más deseadas en formato 30 ml</p>
+          </div>
+
+          <div id="homeGenderTabs" class="bestsellers-gender-tabs" role="group" aria-label="Filtrar por género"></div>
+          <div id="homeIconsGrid" class="catalog-grid"></div>
+          <div id="homeIconsEmpty" class="empty-state" style="display: none;"></div>
+
+          <div class="bestsellers-more-wrap">
+            <a href="tienda.html" class="btn-secondary">
+              <span>Ver todo el catálogo</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. BANDA PRE-FOOTER DEEP BRAND TEAL -->
+      <section class="prefooter-band" aria-label="Asesoría personalizada">
+        <div class="prefooter-inner">
+          <div>
+            <h2 class="prefooter-title">¿Quieres una asesoría personalizada?</h2>
+            <p class="prefooter-desc">Escríbenos por WhatsApp y nuestro experto perfumista te recomendará tu fragancia ideal</p>
+          </div>
+          <a id="prefooterWaBtn" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn-turquesa">
+            <span>Hablar con un Asesor WhatsApp</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Soft Ice compartido -->
+    <div id="appFooterHost"></div>
+
+    <!-- Nav móvil, Modales y Drawer Carrito -->
+    <div id="appOverlaysHost"></div>
+  </div>
+
+  <!-- Scripts modulares -->
+  <script src="./config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/svg.js"></script>
+  <script src="./js/components.js"></script>
+  <script src="./js/home.js"></script>
+</body>
+</html>
