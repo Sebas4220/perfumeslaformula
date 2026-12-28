@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo · PERFUMES LA FÓRMULA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/admin.css" />
+</head>
+<body>
+  <!-- PANTALLA DE LOGIN ADMIN POCKETBASE -->
+  <div id="adminLoginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-badge">PANEL ADMINISTRATIVO</div>
+        <h1 id="loginCompanyName">PERFUMES LA FÓRMULA</h1>
+        <p>Inicia sesión con tu cuenta de administrador de PocketBase.</p>
+      </div>
+
+      <form id="adminLoginForm" class="login-form" onsubmit="ADMIN.handleLogin(event)">
+        <div class="form-group">
+          <label for="loginPbUrl">Servidor PocketBase</label>
+          <input id="loginPbUrl" type="text" placeholder="http://127.0.0.1:8090 (local)" />
+        </div>
+        <div class="form-group">
+          <label for="loginEmail">Correo de Administrador</label>
+          <input id="loginEmail" type="email" required placeholder="admin@tuempresa.com" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Contraseña</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••••" autocomplete="current-password" />
+        </div>
+        <div id="loginError" class="alert-error" style="display:none;"></div>
+        <button id="loginSubmitBtn" type="submit" class="btn-primary is-full">Ingresar al Panel</button>
+      </form>
+
+      <div class="login-footer-links">
+        <a href="index.html">← Volver a la tienda</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERFAZ PRINCIPAL DEL PANEL ADMINISTRATIVO -->
+  <div id="adminApp" class="admin-layout" style="display:none;">
+    <!-- Sidebar -->
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="sidebar-head">
+        <div>
+          <div id="sidebarCompanyName" class="sidebar-title">LA FÓRMULA</div>
+          <div class="sidebar-sub">Control &amp; Reportes</div>
+        </div>
+        <button type="button" class="mobile-only icon-btn" onclick="ADMIN.toggleSidebar(false)" aria-label="Cerrar menú">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Módulos administrativos">
+        <button type="button" class="nav-item is-active" data-tab="reports" onclick="ADMIN.switchTab('reports')">
+          <span>📊</span><span>Reportes &amp; Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="orders" onclick="ADMIN.switchTab('orders')">
+          <span>🛍️</span><span>Pedidos y Ventas</span>
+          <span id="navOrdersBadge" class="nav-badge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="fragrances" onclick="ADMIN.switchTab('fragrances')">
+          <span>🧪</span><span>Fragancias</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="taxonomy" onclick="ADMIN.switchTab('taxonomy')">
+          <span>🗂️</span><span>Categorías y Familias</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="catalog_opts" onclick="ADMIN.switchTab('catalog_opts')">
+          <span>🧴</span><span>Tamaños, Frascos y Extras</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="inventory" onclick="ADMIN.switchTab('inventory')">
+          <span>📦</span><span>Inventario, Costos y Gastos</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="company" onclick="ADMIN.switchTab('company')">
+          <span>🏢</span><span>Empresa y Marca</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a href="index.html" target="_blank" class="btn-outline is-full" style="margin-bottom:8px;">Ver Tienda ↗</a>
+        <button type="button" class="btn-ghost is-full" onclick="ADMIN.logout()">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <!-- Área de contenido -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-only icon-btn" onclick="ADMIN.toggleSidebar(true)" aria-label="Abrir menú">☰</button>
+          <div>
+            <h2 id="topbarTitle" class="topbar-title">Reportes &amp; Dashboard</h2>
+            <p id="topbarMeta" class="topbar-meta">Conectado a PocketBase</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="topbarBcvPill" class="pill-info">BCV: --</span>
+          <button type="button" class="btn-outline btn-sm" onclick="ADMIN.reloadAll()">↻ Actualizar</button>
+        </div>
+      </header>
+
+      <!-- Banner de carga inicial (visible si faltan datos base) -->
+      <div id="seedBanner" class="seed-banner" style="display:none;">
+        <div>
+          <strong>Base de datos recién importada</strong>
+          <p>Carga en 1 clic la información base de Perfumes La Fórmula (Empresa, Colores, Categorías Diseñador/Árabe, 5 Familias, Tamaños, Frascos, Extras, Costos y 6 Fragancias de ejemplo).</p>
+        </div>
+        <button type="button" id="seedBtn" class="btn-primary" onclick="ADMIN.seedInitialData()">⚡ Cargar Datos Base</button>
+      </div>
+
+      <!-- Contenedor dinámico de pestañas -->
+      <div id="adminContent" class="admin-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO PARA CREAR / EDITAR REGISTROS -->
+  <div id="adminModal" class="admin-modal-overlay" onclick="ADMIN.handleModalBackdrop(event)">
+    <div class="admin-modal-card">
+      <div class="admin-modal-head">
+        <h3 id="adminModalTitle">Editar</h3>
+        <button type="button" class="icon-btn" onclick="ADMIN.closeModal()" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="adminModalBody" class="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="adminToast" class="admin-toast"></div>
+
+  <script src="./config.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

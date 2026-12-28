@@ -60,7 +60,7 @@ window.PLF = window.PLF || {};
               <a href="index.html" class="desktop-nav-link ${isHome ? 'is-active' : ''}">Inicio</a>
             </nav>
 
-            <a class="brand-trigger" href="index.html" aria-label="Inicio PERFUMES LA FÓRMULA">
+            <a id="headerBrandTrigger" class="brand-trigger" href="index.html" aria-label="Inicio">
               ${PLF.getBrandLogoSVG(156, 'brand-logo-mobile')}
               ${PLF.getStackedLogoSVG(44, 'brand-logo-stacked')}
             </a>
@@ -150,21 +150,18 @@ window.PLF = window.PLF || {};
                 <p id="footerTagline" class="footer-desc">
                   Alta perfumería de inspiración en formato portátil de 30 ml con presentaciones Extrait y Essentiel personalizables.
                 </p>
-                <div class="footer-pay-badges">
+                <div id="footerPayBadges" class="footer-pay-badges">
                   <span class="footer-pay-pill">USD</span>
                   <span class="footer-pay-pill">Pago Móvil BCV</span>
-                  <span class="footer-pay-pill">Zinli / Binance</span>
                 </div>
               </div>
 
               <div>
                 <h4 class="footer-col-title">Categorías</h4>
-                <ul class="footer-link-list">
+                <ul id="footerCategoriesList" class="footer-link-list">
                   <li><a class="footer-link" href="tienda.html">Tienda Completa</a></li>
                   <li><button type="button" class="footer-link" onclick="PLF.openDuoModal('duo')">Dúos &amp; Tríos</button></li>
                   <li><button type="button" class="footer-link" onclick="PLF.openTestModal()">Test Olfativo (30s)</button></li>
-                  <li><a class="footer-link" href="tienda.html?familia=dulce">Dulces &amp; Gourmand</a></li>
-                  <li><a class="footer-link" href="tienda.html?familia=fresco">Frescos &amp; Cítricos</a></li>
                 </ul>
               </div>
 
@@ -181,13 +178,15 @@ window.PLF = window.PLF || {};
               <div class="footer-col-contact">
                 <h4 class="footer-col-title">Contacto</h4>
                 <ul class="footer-link-list">
-                  <li><span class="footer-link" style="cursor:default;">Barquisimeto, Edo. Lara</span></li>
+                  <li><span id="footerAddressLine" class="footer-link" style="cursor:default;">Barquisimeto, Edo. Lara</span></li>
+                  <li><span id="footerHoursLine" class="footer-link" style="cursor:default; opacity:0.85;"></span></li>
                   <li>
                     <a id="footerWaBtn" class="footer-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--brand-deep);">
-                      <span>WhatsApp Directo →</span>
+                      <span id="footerWaLabel">WhatsApp Directo →</span>
                     </a>
                   </li>
                 </ul>
+                <div id="footerSocialLinks" class="footer-social-row"></div>
                 <button type="button" class="footer-bcv-chip" onclick="PLF.openBcvModal()">
                   <span class="bcv-status-dot"></span>
                   <span>Tasa BCV: <strong id="footerBcvValue">Bs. --</strong></span>
@@ -406,17 +405,69 @@ window.PLF = window.PLF || {};
       }
     }
 
+    const c = PLF.COMPANY;
+    const brandTrigger = document.getElementById('headerBrandTrigger');
+    if (brandTrigger) {
+      const mobLogo = c.logoHorizontalUrl
+        ? `<img class="brand-logo-mobile" src="${c.logoHorizontalUrl}" alt="${PLF.escapeHtml(c.name)}" style="object-fit:contain;" />`
+        : PLF.getBrandLogoSVG(156, 'brand-logo-mobile');
+      const deskLogo = (c.logoStackedUrl || c.logoHorizontalUrl)
+        ? `<img class="brand-logo-stacked" src="${c.logoStackedUrl || c.logoHorizontalUrl}" alt="${PLF.escapeHtml(c.name)}" style="object-fit:contain;" />`
+        : PLF.getStackedLogoSVG(44, 'brand-logo-stacked');
+      brandTrigger.innerHTML = mobLogo + deskLogo;
+    }
+
     const footerTag = document.getElementById('footerTagline');
-    if (footerTag && st.tagline) footerTag.textContent = `${st.tagline} — Esencias seleccionadas en 30 ml con opción de Feromonas y Doble Fijación.`;
+    if (footerTag) footerTag.textContent = c.description || c.slogan || st.tagline;
 
     const footerName = document.getElementById('footerStoreName');
-    if (footerName) footerName.textContent = st.storeName;
+    if (footerName) footerName.textContent = c.name || st.storeName;
+
+    const footerCopy = document.querySelector('.footer-copy');
+    if (footerCopy) {
+      footerCopy.innerHTML = `© <span id="footerYear">${new Date().getFullYear()}</span> ${PLF.escapeHtml(c.name || st.storeName)}${c.taxId ? ` · ${PLF.escapeHtml(c.taxId)}` : ''} · Todos los derechos reservados.`;
+    }
+
+    const payHost = document.getElementById('footerPayBadges');
+    if (payHost && Array.isArray(c.paymentMethods)) {
+      payHost.innerHTML = c.paymentMethods.map((m) => `<span class="footer-pay-pill">${PLF.escapeHtml(m)}</span>`).join('');
+    }
+
+    const catHost = document.getElementById('footerCategoriesList');
+    if (catHost) {
+      const catItems = PLF.CATEGORIES.map((cat) => `<li><a class="footer-link" href="tienda.html?categoria=${PLF.escapeHtml(cat.slug)}">Línea ${PLF.escapeHtml(cat.name)}</a></li>`).join('');
+      catHost.innerHTML = `
+        <li><a class="footer-link" href="tienda.html">Tienda Completa</a></li>
+        ${catItems}
+        <li><button type="button" class="footer-link" onclick="PLF.openDuoModal('duo')">Dúos &amp; Tríos</button></li>
+        <li><button type="button" class="footer-link" onclick="PLF.openTestModal()">Test Olfativo (30s)</button></li>
+      `;
+    }
+
+    const addrEl = document.getElementById('footerAddressLine');
+    if (addrEl) addrEl.textContent = c.addressLine || 'Barquisimeto, Edo. Lara';
+    const hrsEl = document.getElementById('footerHoursLine');
+    if (hrsEl) {
+      hrsEl.textContent = c.businessHours || '';
+      hrsEl.style.display = c.businessHours ? 'inline-flex' : 'none';
+    }
 
     const footerWa = document.getElementById('footerWaBtn');
+    const footerWaLbl = document.getElementById('footerWaLabel');
     if (footerWa) {
-      const cleanPhone = (st.whatsappNumber || '').replace(/[^0-9]/g, '');
-      const waMsg = encodeURIComponent(`Hola ${st.storeName}, quisiera recibir asesoría sobre sus perfumes y Dúos de 30 ml.`);
+      const cleanPhone = (c.phoneWhatsapp || st.whatsappNumber || '').replace(/[^0-9]/g, '');
+      const waMsg = encodeURIComponent(`Hola ${c.name || st.storeName}, quisiera recibir asesoría sobre sus perfumes y Dúos de 30 ml.`);
       footerWa.href = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+      if (footerWaLbl) footerWaLbl.textContent = c.phoneDisplay ? `WhatsApp: ${c.phoneDisplay}` : 'WhatsApp Directo →';
+    }
+
+    const socHost = document.getElementById('footerSocialLinks');
+    if (socHost) {
+      const links = [];
+      if (c.instagramUrl) links.push(`<a class="footer-pay-pill" href="${PLF.escapeHtml(c.instagramUrl)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
+      if (c.tiktokUrl) links.push(`<a class="footer-pay-pill" href="${PLF.escapeHtml(c.tiktokUrl)}" target="_blank" rel="noopener noreferrer">TikTok</a>`);
+      if (c.facebookUrl) links.push(`<a class="footer-pay-pill" href="${PLF.escapeHtml(c.facebookUrl)}" target="_blank" rel="noopener noreferrer">Facebook</a>`);
+      socHost.innerHTML = links.join('');
     }
 
     document.title = st.page === 'store'
@@ -552,8 +603,9 @@ window.PLF = window.PLF || {};
         <div class="card-info">
           <div class="card-info-top">
             <h3 class="card-name">${codePrefix}${PLF.escapeHtml(frag.name)}</h3>
-            <p class="card-subtitle-line">Extrait de Parfum · ${PLF.escapeHtml(famTag)} · ${PLF.escapeHtml(frag.gender)}</p>
+            <p class="card-subtitle-line">${frag.tendencia ? `Tendencia: ${PLF.escapeHtml(frag.tendencia)}` : `Extrait de Parfum · ${PLF.escapeHtml(famTag)}`}</p>
             <div class="card-tags-row">
+              ${frag.categoryName ? `<span class="card-cat-pill">${PLF.escapeHtml(frag.categoryName)}</span>` : ''}
               <span class="card-family-pill">${PLF.escapeHtml(famTag)}</span>
               <span class="card-gender-pill">${PLF.escapeHtml(frag.gender)}</span>
             </div>
@@ -563,7 +615,7 @@ window.PLF = window.PLF || {};
           </div>
           <div class="card-info-bottom">
             <div class="card-price-row">
-              <span class="card-price-main">${PLF.fmtActive(extUSD)} <span style="font-size:9px; font-weight:600; color:var(--muted);">/ ${PLF.fmtAlt(extUSD)}</span></span>
+              <span class="card-price-main">${PLF.fmtActive(extUSD)} <span style="font-size:9px; font-weight:700; color:var(--muted);">/ ${PLF.fmtAlt(extUSD)}</span></span>
               <span class="card-price-sec">Essentiel ${PLF.fmtActive(essUSD)}</span>
             </div>
             <button type="button" class="card-add-btn" onclick="event.stopPropagation(); PLF.openDetailModal('${safeId}')">
@@ -754,8 +806,9 @@ window.PLF = window.PLF || {};
       `;
     }).join('');
 
-    totalUSD = Number(totalUSD.toFixed(2));
-    savingsUSD = Number(savingsUSD.toFixed(2));
+    const packDisc = cnt === 3 ? (PLF.state.trioDiscountUSD || 0) : (PLF.state.duoDiscountUSD || 0);
+    totalUSD = Math.max(0, Number((totalUSD - packDisc).toFixed(2)));
+    savingsUSD = Number((savingsUSD + packDisc).toFixed(2));
 
     body.innerHTML = `
       <div class="duo-mode-bar">
@@ -778,7 +831,7 @@ window.PLF = window.PLF || {};
         <div class="duo-summary-top">
           <div>
             <div style="font-size:9px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--brand-deep);">Total ${cnt === 3 ? 'Trío (3× ' + PLF.escapeHtml(sizeLbl) + ')' : 'Dúo (2× ' + PLF.escapeHtml(sizeLbl) + ')'}</div>
-            <div style="font-family:var(--font-serif); font-size:28px; font-weight:600; color:var(--grafito); line-height:1.05; margin-top:2px;">${PLF.fmtActive(totalUSD)}</div>
+            <div style="font-family:var(--font-sans); font-size:28px; font-weight:700; color:var(--grafito); line-height:1.05; margin-top:2px;">${PLF.fmtActive(totalUSD)}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:12px; font-weight:700; color:var(--brand-deep);">${PLF.fmtAlt(totalUSD)}</div>
@@ -957,9 +1010,8 @@ window.PLF = window.PLF || {};
     const crumbEl = document.getElementById('detailBreadcrumb');
     if (crumbEl) {
       crumbEl.innerHTML = `
-        <span>Inicio</span>
-        <span class="pdp-breadcrumb-sep">/</span>
-        <span>Fragancias</span>
+        <span>Tienda</span>
+        ${frag.categoryName ? `<span class="pdp-breadcrumb-sep">/</span><span>${PLF.escapeHtml(frag.categoryName)}</span>` : ''}
         <span class="pdp-breadcrumb-sep">/</span>
         <span class="pdp-breadcrumb-code">${PLF.escapeHtml(frag.code || frag.name)}</span>
       `;
@@ -1181,7 +1233,7 @@ window.PLF = window.PLF || {};
             ${(st.detailQty > 1 || price.extrasUSD > 0 || price.bottleExtraUSD > 0) ? `
               <div class="pdp-subtotal-line">
                 <span>Subtotal (${st.detailQty} ${st.detailQty === 1 ? 'frasco' : 'frascos'})</span>
-                <strong>${PLF.fmtActive(totalUSD)} <span style="font-size:10px; font-weight:600; color:var(--muted);">(${PLF.fmtAlt(totalUSD)})</span></strong>
+                <strong>${PLF.fmtActive(totalUSD)} <span style="font-size:10px; font-weight:700; color:var(--muted);">(${PLF.fmtAlt(totalUSD)})</span></strong>
               </div>
             ` : ''}
 
@@ -1271,8 +1323,8 @@ window.PLF = window.PLF || {};
     }
 
     const filtered = PLF.FRAGRANCES.filter((f) => {
-      if (gender === 'Masculino') return f.gender === 'Masculino' || f.gender === 'Unisex';
-      if (gender === 'Femenino') return f.gender === 'Femenino' || f.gender === 'Unisex';
+      if (gender === 'Caballero') return f.gender === 'Caballero' || f.gender === 'Unisex';
+      if (gender === 'Dama') return f.gender === 'Dama' || f.gender === 'Unisex';
       return true;
     });
 
@@ -1336,11 +1388,11 @@ window.PLF = window.PLF || {};
         <h2 class="quiz-q-title">¿Para quién es el perfume?</h2>
         <p class="quiz-q-sub">Filtraremos las fragancias ideales según tu preferencia.</p>
         <div class="quiz-grid">
-          <button type="button" class="quiz-choice ${st.testAnswers.gender === 'Masculino' ? 'is-selected' : ''}" onclick="PLF.pickTestAnswer('gender','Masculino')">
+          <button type="button" class="quiz-choice ${st.testAnswers.gender === 'Caballero' ? 'is-selected' : ''}" onclick="PLF.pickTestAnswer('gender','Caballero')">
             <div class="quiz-choice-icon"><svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"></circle><path d="M19 5l-5.4 5.4M15 5h4v4"></path></svg></div>
             <div><p class="quiz-choice-title">Caballero</p><p class="quiz-choice-desc">Aromas masculinos y opciones unisex.</p></div>
           </button>
-          <button type="button" class="quiz-choice ${st.testAnswers.gender === 'Femenino' ? 'is-selected' : ''}" onclick="PLF.pickTestAnswer('gender','Femenino')">
+          <button type="button" class="quiz-choice ${st.testAnswers.gender === 'Dama' ? 'is-selected' : ''}" onclick="PLF.pickTestAnswer('gender','Dama')">
             <div class="quiz-choice-icon"><svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"></circle><path d="M12 14v7M9 18h6"></path></svg></div>
             <div><p class="quiz-choice-title">Dama</p><p class="quiz-choice-desc">Aromas femeninos y opciones unisex.</p></div>
           </button>
@@ -1452,8 +1504,8 @@ window.PLF = window.PLF || {};
               <span class="analogy-kicker">Tendencia olfativa a:</span>
               ${winner.code ? `<span class="frag-code-pill">${PLF.escapeHtml(winner.code)}</span>` : ''}
             </div>
-            <h3 style="margin:0 0 3px 0; font-family:var(--font-serif); font-size:22px; text-transform:uppercase;">${PLF.escapeHtml(winner.name)}</h3>
-            ${winner.tendencia && winner.tendencia.toLowerCase() !== winner.name.toLowerCase() ? `<p style="margin:0 0 4px 0; font-size:10.5px; font-weight:600; color:var(--brand-deep);">${PLF.escapeHtml(winner.tendencia)}</p>` : ''}
+            <h3 style="margin:0 0 3px 0; font-family:var(--font-sans); font-size:22px; text-transform:uppercase;">${PLF.escapeHtml(winner.name)}</h3>
+            ${winner.tendencia && winner.tendencia.toLowerCase() !== winner.name.toLowerCase() ? `<p style="margin:0 0 4px 0; font-size:10.5px; font-weight:700; color:var(--brand-deep);">${PLF.escapeHtml(winner.tendencia)}</p>` : ''}
             <p style="margin:0 0 6px 0; font-size:10px; color:var(--muted);">${PLF.escapeHtml(winner.shortNotes)}</p>
             <span class="badge-turquesa">${presObj.subtitle}</span>
           </div>
@@ -1660,7 +1712,7 @@ window.PLF = window.PLF || {};
     };
   };
 
-  PLF.buildWhatsAppMsg = function (orderCode = '') {
+  PLF.buildWhatsAppMsg = function (orderCode = '', packDiscount = 0) {
     const st = PLF.state;
     const intro = st.customerName.trim()
       ? `Hola ${st.storeName}, soy ${st.customerName.trim()} y deseo confirmar mi pedido:`
@@ -1701,12 +1753,19 @@ window.PLF = window.PLF || {};
     });
 
     lines.push('');
+    const netUSD = Math.max(0, Number((totalUSD - (packDiscount || 0)).toFixed(2)));
     if (totalSavings > 0) {
-      lines.push(`Ahorro Combo Personalizado: -${PLF.fmtUSD(totalSavings)} (${PLF.fmtVES(totalSavings)})`);
+      lines.push(`Ahorro Combo Extras: -${PLF.fmtUSD(totalSavings)} (${PLF.fmtVES(totalSavings)})`);
     }
-    lines.push(`Total USD: ${PLF.fmtUSD(totalUSD)}`);
+    if (packDiscount > 0) {
+      lines.push(`Descuento Pack Dúo/Trío: -${PLF.fmtUSD(packDiscount)} (${PLF.fmtVES(packDiscount)})`);
+    }
+    if (st.referralCode) {
+      lines.push(`Código Referido: ${st.referralCode}`);
+    }
+    lines.push(`Total USD: ${PLF.fmtUSD(netUSD)}`);
     if (st.bcvRate > 0) {
-      lines.push(`Total Bs. (Tasa BCV ${PLF.fmtNumVE(st.bcvRate)}): ${PLF.fmtVES(totalUSD)}`);
+      lines.push(`Total Bs. (Tasa BCV ${PLF.fmtNumVE(st.bcvRate)}): ${PLF.fmtVES(netUSD)}`);
     }
     lines.push('');
     lines.push('Quedo atento para coordinar pago y entrega.');
@@ -1728,27 +1787,71 @@ window.PLF = window.PLF || {};
 
     const orderCode = PLF.generateOrderCode();
     const summary = PLF.getCartTotals();
-    const msg = PLF.buildWhatsAppMsg(orderCode);
-    const cleanPhone = (st.whatsappNumber || '').replace(/[^0-9]/g, '');
+    const totalQty = st.cart.reduce((acc, i) => acc + i.qty, 0);
+    const packDiscount = totalQty >= 3 ? (st.trioDiscountUSD || 0) : (totalQty === 2 ? (st.duoDiscountUSD || 0) : 0);
+    const finalUSD = Math.max(0, Number((summary.totalUSD - packDiscount).toFixed(2)));
+    const finalVES = st.bcvRate > 0 ? Number((finalUSD * st.bcvRate).toFixed(2)) : 0;
+
+    const msg = PLF.buildWhatsAppMsg(orderCode, packDiscount);
+    const cleanPhone = (PLF.COMPANY.phoneWhatsapp || st.whatsappNumber || '').replace(/[^0-9]/g, '');
     const waUrl = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
       : `https://wa.me/?text=${encodeURIComponent(msg)}`;
 
-    const savedInDb = await PLF.createOrderRecord({
+    const orderItemsPayloads = st.cart.map((item) => {
+      const frag = PLF.FRAGRANCES.find((f) => f.id === item.fragId);
+      if (!frag) return null;
+      const sizeObj = PLF.getSizeById(item.sizeId) || PLF.getDefaultSize();
+      const bottleObj = PLF.getBottleById(item.bottleId) || PLF.getDefaultBottle();
+      const p = PLF.getUnitPrice(item.presId, item.fero, item.df, item.sizeId, item.bottleId);
+      const lineUSD = Number((p.totalUSD * item.qty).toFixed(2));
+      return {
+        fragrance: frag.pbId || '',
+        category: frag.categoryId || '',
+        gender_snapshot: PLF.normalizeGender(frag.gender),
+        family_snapshot: frag.familyLabel || frag.family || '',
+        size: sizeObj ? sizeObj.id : '',
+        bottle: bottleObj ? bottleObj.id : '',
+        presentation: item.presId === 'essentiel' ? 'essentiel' : 'extrait',
+        has_feromonas: Boolean(item.fero),
+        has_doble_fijacion: Boolean(item.df),
+        is_combo_extras: Boolean(p.isCombo),
+        from_test: Boolean(item.fromTest),
+        qty: Number(item.qty) || 1,
+        unit_price_usd: Number(p.totalUSD.toFixed(2)),
+        unit_cost_usd: 0,
+        line_total_usd: lineUSD,
+        line_profit_usd: 0,
+        item_name_snapshot: `${frag.code ? `[${frag.code}] ` : ''}${frag.name}`,
+      };
+    }).filter(Boolean);
+
+    const orderPayload = {
       order_code: orderCode,
       customer_name: st.customerName.trim() || 'Cliente WhatsApp',
-      items: summary.itemsDetailed,
+      customer_phone: '',
+      delivery_zone: '',
+      referral_code: st.referralCode || '',
+      sales_channel: st.referralCode ? 'referido' : 'web_whatsapp',
+      payment_method: 'por_definir',
+      currency_selected: st.currency,
+      bcv_rate_snapshot: Number((st.bcvRate || 0).toFixed(2)),
+      subtotal_usd: summary.totalUSD,
+      discount_usd: Number((summary.totalSavings + packDiscount).toFixed(2)),
+      shipping_usd: 0,
+      total_usd: finalUSD,
+      total_ves: finalVES,
+      total_cost_usd: 0,
+      gross_profit_usd: 0,
       items_summary: summary.itemsDetailed
         .map((i) => `${i.qty}x ${i.code ? `[${i.code}] ` : ''}${i.name} (${i.presentation} · ${i.size}${i.bottle_color ? ` · ${i.bottle_color}` : ''})`)
         .join(', '),
-      total_usd: summary.totalUSD,
-      total_ves: summary.totalVES,
-      savings_usd: summary.totalSavings,
-      bcv_rate: Number((st.bcvRate || 0).toFixed(2)),
-      currency_selected: st.currency,
       status: 'nuevo',
-      notes: '',
-    });
+      stock_deducted: false,
+      notes: st.referralCode ? `Referido: ${st.referralCode}` : '',
+    };
+
+    const savedInDb = await PLF.createOrderWithItems(orderPayload, orderItemsPayloads);
 
     st.isSubmittingOrder = false;
     if (btn) {
@@ -1827,7 +1930,7 @@ window.PLF = window.PLF || {};
                 <strong style="font-size:12.5px; letter-spacing:0.04em;">${PLF.escapeHtml(frag.name)}</strong>
                 <span class="badge-turquesa">${pres.name} · ${PLF.escapeHtml(sizeLabel)}</span>
               </div>
-              ${frag.tendencia && frag.tendencia.toLowerCase() !== frag.name.toLowerCase() ? `<div style="font-size:10px; font-weight:500; color:var(--muted); margin-top:4px;">Tendencia: ${PLF.escapeHtml(frag.tendencia)}</div>` : ''}
+              ${frag.tendencia && frag.tendencia.toLowerCase() !== frag.name.toLowerCase() ? `<div style="font-size:10px; font-weight:300; color:var(--muted); margin-top:4px;">Tendencia: ${PLF.escapeHtml(frag.tendencia)}</div>` : ''}
               <div class="cart-chips">
                 ${bottleName ? `<span class="cart-chip">Frasco: ${PLF.escapeHtml(bottleName)}</span>` : ''}
                 ${item.fromTest ? '<span class="cart-chip is-turquesa">Test Olfativo</span>' : ''}
@@ -1843,7 +1946,7 @@ window.PLF = window.PLF || {};
           <div class="cart-item-bottom">
             <div>
               <div style="font-size:13px; font-weight:700; color:var(--brand-deep);">${PLF.fmtUSD(lineUSD)}</div>
-              <div style="font-size:10px; font-weight:600; color:var(--muted);">${PLF.fmtVES(lineUSD)}</div>
+              <div style="font-size:10px; font-weight:700; color:var(--muted);">${PLF.fmtVES(lineUSD)}</div>
             </div>
             <div class="qty-stepper" style="height:34px; width:88px;">
               <button type="button" class="qty-btn" style="width:24px; height:24px;" onclick="PLF.stepCartItem(${idx},-1)">-</button>

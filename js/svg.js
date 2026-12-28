@@ -36,8 +36,8 @@ window.PLF = window.PLF || {};
           <path d="M25.6 44.2C32.4 38.8 33.4 29.8 27.6 21.8C22.4 14.6 20.6 8.8 24.4 2.4C18.2 8.2 18.4 16.2 23.8 23.6C28.8 30.4 29.6 38.4 25.6 44.2Z" fill="#00485C"/>
           <path d="M31.6 38.8C36.6 33.2 36.2 25.2 31.2 18.4C27.2 13 25.6 8.4 27.2 4.2C24.2 8.8 25.4 14.2 29.2 19.6C33.4 25.6 34.6 32.6 31.6 38.8Z" fill="#9CA8B8"/>
         </g>
-        <text x="88" y="34.5" text-anchor="middle" fill="#5B6B7A" font-family="Montserrat, sans-serif" font-weight="600" font-size="7.2" letter-spacing="3.2">PERFUMES</text>
-        <text x="88" y="45.5" text-anchor="middle" fill="#003847" font-family="Montserrat, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.2">LA FÓRMULA</text>
+        <text x="88" y="34.5" text-anchor="middle" fill="#5B6B7A" font-family="Montserrat, sans-serif" font-weight="300" font-size="7.2" letter-spacing="3.2">PERFUMES</text>
+        <text x="88" y="45.5" text-anchor="middle" fill="#003847" font-family="Montserrat, sans-serif" font-weight="700" font-size="11.5" letter-spacing="2.2">LA FÓRMULA</text>
       </svg>
     `;
   };
@@ -308,19 +308,19 @@ window.PLF = window.PLF || {};
           <path d="M25.6 44.2C32.4 38.8 33.4 29.8 27.6 21.8C22.4 14.6 20.6 8.8 24.4 2.4C18.2 8.2 18.4 16.2 23.8 23.6C28.8 30.4 29.6 38.4 25.6 44.2Z" fill="#181C22"/>
         </g>
 
-        <text x="70" y="102.5" text-anchor="middle" fill="#616B77" font-family="Montserrat, sans-serif" font-weight="500" font-size="3.6" letter-spacing="1.6">LA FÓRMULA</text>
+        <text x="70" y="102.5" text-anchor="middle" fill="#616B77" font-family="Montserrat, sans-serif" font-weight="300" font-size="3.6" letter-spacing="1.6">LA FÓRMULA</text>
         <line x1="53" y1="106.5" x2="87" y2="106.5" stroke="${accentRule}" stroke-width="0.65" stroke-opacity="0.85"/>
 
         <!-- Nombre principal de la fragancia -->
-        <text x="70" y="119.5" text-anchor="middle" fill="#111418" font-family="Montserrat, sans-serif" font-weight="600" font-size="${nameFontSize}" letter-spacing="0.6">${PLF.escapeHtml(bottleName)}</text>
+        <text x="70" y="119.5" text-anchor="middle" fill="#111418" font-family="Montserrat, sans-serif" font-weight="700" font-size="${nameFontSize}" letter-spacing="0.6">${PLF.escapeHtml(bottleName)}</text>
 
         <!-- Concentración tipográfica sobria (sin píldora azul chillona) -->
-        <text x="70" y="129.5" text-anchor="middle" fill="#616B77" font-family="Montserrat, sans-serif" font-weight="500" font-size="3.2" letter-spacing="1.15">${presSubtitle}</text>
+        <text x="70" y="129.5" text-anchor="middle" fill="#616B77" font-family="Montserrat, sans-serif" font-weight="300" font-size="3.2" letter-spacing="1.15">${presSubtitle}</text>
 
-        ${(fero || df) ? `<text x="70" y="136.5" text-anchor="middle" fill="#008CA8" font-family="Montserrat, sans-serif" font-weight="600" font-size="2.8" letter-spacing="0.9">${fero && df ? 'EDICIÓN POTENCIADA' : (df ? 'DOBLE FIJACIÓN' : 'CON FEROMONAS')}</text>` : ''}
+        ${(fero || df) ? `<text x="70" y="136.5" text-anchor="middle" fill="#008CA8" font-family="Montserrat, sans-serif" font-weight="700" font-size="2.8" letter-spacing="0.9">${fero && df ? 'EDICIÓN POTENCIADA' : (df ? 'DOBLE FIJACIÓN' : 'CON FEROMONAS')}</text>` : ''}
 
         <line x1="59" y1="141.5" x2="81" y2="141.5" stroke="#E2E5EA" stroke-width="0.5"/>
-        <text x="70" y="147.8" text-anchor="middle" fill="#8A94A0" font-family="Montserrat, sans-serif" font-weight="500" font-size="3.3" letter-spacing="0.85">${PLF.escapeHtml(bottleFooter)}</text>
+        <text x="70" y="147.8" text-anchor="middle" fill="#8A94A0" font-family="Montserrat, sans-serif" font-weight="300" font-size="3.3" letter-spacing="0.85">${PLF.escapeHtml(bottleFooter)}</text>
       </svg>
     `;
   };

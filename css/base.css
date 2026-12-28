@@ -8,8 +8,8 @@
    ============================================================================ */
 
 :root {
-  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Montserrat', sans-serif;
+  --font-sans: 'Montserrat', sans-serif;
 
   --turquesa: #00B4D8;
   --turquesa-bright: #00C4EB;
@@ -67,6 +67,7 @@ html, body {
   background-color: var(--bg-base);
   color: var(--grafito);
   font-family: var(--font-sans);
+  font-weight: 300;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -176,7 +177,7 @@ body.page-home .main-content {
   background: linear-gradient(135deg, #00C2E6 0%, #00A5C8 100%);
   color: #FFFFFF;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   display: inline-flex;
@@ -258,7 +259,7 @@ body.page-home .main-content {
   border: 1px solid rgba(209, 67, 67, 0.3);
   color: #8E2525;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.45;
 }
 
@@ -312,7 +313,7 @@ body.page-home .main-content {
   gap: 16px;
   padding-right: 16px;
   font-size: 9.5px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -632,7 +633,7 @@ body.page-home .main-content {
 .section-heading-main {
   font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--brand-deep);
@@ -642,7 +643,7 @@ body.page-home .main-content {
 
 .section-sub-main {
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 300;
   color: var(--muted);
   line-height: 1.55;
   margin: 6px 0 0 0;
@@ -673,7 +674,7 @@ body.page-home .main-content {
 
 .footer-col-title {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--brand-deep);
@@ -682,7 +683,7 @@ body.page-home .main-content {
 
 .footer-desc {
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 300;
   color: #425B67;
   line-height: 1.62;
   margin: 0 0 14px 0;
@@ -702,7 +703,7 @@ body.page-home .main-content {
   background-color: #FFFFFF;
   border: 1px solid rgba(0, 72, 92, 0.14);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--brand-deep);
 }
@@ -721,7 +722,7 @@ body.page-home .main-content {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 300;
   color: #36505C;
   transition: color 0.18s ease, transform 0.18s ease;
 }
@@ -761,7 +762,7 @@ body.page-home .main-content {
 
 .footer-copy {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: 300;
   color: #4B6673;
   margin: 0;
 }
@@ -939,7 +940,7 @@ body.page-home .main-content {
 
 .mobile-utility-tagline {
   font-size: 9.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -955,7 +956,7 @@ body.page-home .main-content {
   background-color: #FFFFFF;
   border: 1px solid rgba(0, 180, 216, 0.28);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--brand-deep);
   white-space: nowrap;
   flex-shrink: 0;
@@ -1086,3 +1087,7 @@ body.page-home .main-content {
     padding-bottom: 0;
   }
 }
+
+/* Regla estricta tipográfica: solo Montserrat 300 (Light) y 700 (Bold) */
+strong, b, th { font-weight: 700; }
+p, input, select, textarea { font-weight: 300; }

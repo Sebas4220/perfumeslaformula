@@ -1,19 +1,49 @@
 // =============================================================================
-// STATE.JS · Estado global compartido, constantes, helpers y persistencia
+// STATE.JS · Estado global compartido v6.0
+// Soporta company_info, store_settings, categories, olfactory_families,
+// fragrances, sizes, bottles, addons, hero_slides y referidos (?ref=CODIGO)
 // =============================================================================
 window.PLF = window.PLF || {};
 
 (function (PLF) {
-  const STORAGE_CART_KEY = 'plf_cart_v4';
-  const STORAGE_CURR_KEY = 'plf_currency_v3';
-  const STORAGE_NAME_KEY = 'plf_customer_name_v3';
+  const STORAGE_CART_KEY = 'plf_cart_v6';
+  const STORAGE_CURR_KEY = 'plf_currency_v6';
+  const STORAGE_NAME_KEY = 'plf_customer_name_v6';
+  const STORAGE_REF_KEY = 'plf_ref_code_v6';
 
-  // Metadatos estructurales (precios cargados 100% desde store_config / sizes en PocketBase)
+  PLF.COMPANY = {
+    id: '',
+    name: 'PERFUMES LA FÓRMULA',
+    slogan: 'El secreto de dejar huella.',
+    description: 'Alta perfumería de inspiración en formato portátil de 30 ml con presentaciones Extrait y Essentiel personalizables.',
+    logoHorizontalUrl: '',
+    logoStackedUrl: '',
+    logoLightUrl: '',
+    faviconUrl: '',
+    colorPrimary: '#00B4D8',
+    colorDeep: '#00485C',
+    colorAbyss: '#002530',
+    colorTint: '#E8F5F9',
+    colorBg: '#FAFBFD',
+    colorAccentWarm: '#DBC5A0',
+    colorText: '#1B232B',
+    phoneWhatsapp: '',
+    phoneDisplay: '',
+    email: '',
+    addressLine: 'Barquisimeto, Edo. Lara',
+    businessHours: 'Lun a Sáb · 9:00 AM – 7:00 PM',
+    instagramUrl: '',
+    tiktokUrl: '',
+    facebookUrl: '',
+    paymentMethods: ['USD', 'Pago Móvil BCV', 'Zinli', 'Binance Pay'],
+    taxId: '',
+  };
+
   PLF.PRESENTATIONS = {
     extrait: {
       id: 'extrait',
       name: 'Extrait',
-      subtitle: 'Extrait',
+      subtitle: 'Extrait de Parfum',
       desc: 'Duración prolongada 6–8 h',
       priceUSD: 0,
       baseDuration: '6–8 h',
@@ -32,11 +62,15 @@ window.PLF = window.PLF || {};
 
   PLF.EXTRAS = {
     feromonas: {
+      id: '',
+      slug: 'feromonas',
       name: 'Refuerzo Feromonas',
       priceUSD: 0,
       desc: 'Toque magnético sutil que realza tu presencia',
     },
     dobleFijacion: {
+      id: '',
+      slug: 'doble_fijacion',
       name: 'Doble Fijación',
       priceUSD: 0,
       desc: 'Mayor intensidad, proyección y duración en piel',
@@ -45,27 +79,31 @@ window.PLF = window.PLF || {};
     savingsUSD: 0,
   };
 
-  PLF.FAMILIES = [
-    { id: 'all', label: 'Todos', singular: 'Todos', desc: 'Explora todas las creaciones disponibles en nuestra colección.' },
-    { id: 'dulce', label: 'Dulces', singular: 'Dulce', desc: 'Vainilla cremosa, caramelo, praliné y ámbar envolvente.' },
-    { id: 'citrico', label: 'Cítricos', singular: 'Cítrico', desc: 'Bergamota, toronja, mandarina y salida luminosa.' },
-    { id: 'amaderado', label: 'Amaderados', singular: 'Amaderado', desc: 'Cedro, cuero, vetiver y maderas nobles con carácter.' },
-    { id: 'floral', label: 'Florales', singular: 'Floral', desc: 'Peonía, flor de azahar, jazmín y pétalos delicados.' },
-    { id: 'fresco', label: 'Frescos', singular: 'Fresco', desc: 'Brisa marina, notas limpias y frescura diaria.' },
+  // Defaults visuales mientras carga olfactory_families desde PocketBase
+  PLF.DEFAULT_FAMILIES = [
+    { id: 'all', pbId: '', slug: 'all', label: 'Todos', singular: 'Todos', desc: 'Explora todas las creaciones disponibles en nuestra colección.', iconKey: 'all', themeHex: '#00485C', imageUrl: '' },
+    { id: 'dulce', pbId: '', slug: 'dulce', label: 'Dulces', singular: 'Dulce', desc: 'Vainilla cremosa, caramelo, praliné y ámbar envolvente.', iconKey: 'dulce', themeHex: '#6B4423', imageUrl: '' },
+    { id: 'citrico', pbId: '', slug: 'citrico', label: 'Cítricos', singular: 'Cítrico', desc: 'Bergamota, toronja, mandarina y salida luminosa.', iconKey: 'citrico', themeHex: '#008CA8', imageUrl: '' },
+    { id: 'amaderado', pbId: '', slug: 'amaderado', label: 'Amaderados', singular: 'Amaderado', desc: 'Cedro, cuero, vetiver y maderas nobles con carácter.', iconKey: 'amaderado', themeHex: '#3C2F28', imageUrl: '' },
+    { id: 'floral', pbId: '', slug: 'floral', label: 'Florales', singular: 'Floral', desc: 'Peonía, flor de azahar, jazmín y pétalos delicados.', iconKey: 'floral', themeHex: '#8B4A62', imageUrl: '' },
+    { id: 'fresco', pbId: '', slug: 'fresco', label: 'Frescos', singular: 'Fresco', desc: 'Brisa marina, notas limpias y frescura diaria.', iconKey: 'fresco', themeHex: '#0098B8', imageUrl: '' },
   ];
+
+  PLF.FAMILIES = [...PLF.DEFAULT_FAMILIES];
+  PLF.CATEGORIES = []; // Poblado desde colección `categories` (Diseñador, Árabe, etc.)
 
   PLF.GENDERS = [
     { id: 'all', label: 'Todos' },
-    { id: 'Masculino', label: 'Caballero' },
-    { id: 'Femenino', label: 'Dama' },
+    { id: 'Caballero', label: 'Caballero' },
+    { id: 'Dama', label: 'Dama' },
     { id: 'Unisex', label: 'Unisex' },
   ];
 
-  // Colecciones cargadas exclusivamente desde PocketBase
   PLF.FRAGRANCES = [];
   PLF.HERO_SLIDES = [];
   PLF.SIZES = [];
   PLF.BOTTLES = [];
+  PLF.ADDONS = [];
 
   function loadJsonStorage(key, fallback) {
     try {
@@ -84,12 +122,25 @@ window.PLF = window.PLF || {};
     }
   }
 
+  // Capturar código de referido (?ref=CODIGO) si llega desde campaña o revendedor
+  function initReferralCode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get('ref') || '').trim().toUpperCase();
+      if (ref) {
+        localStorage.setItem(STORAGE_REF_KEY, ref);
+        return ref;
+      }
+    } catch (e) {}
+    return loadStringStorage(STORAGE_REF_KEY, '');
+  }
+
   const savedCurrency = loadStringStorage(STORAGE_CURR_KEY, 'USD');
 
   PLF.state = {
-    page: 'home', // 'home' | 'store'
+    page: 'home',
     currency: savedCurrency === 'VES' ? 'VES' : 'USD',
-    dbStatus: 'loading', // 'loading' | 'ready' | 'error'
+    dbStatus: 'loading',
     dbErrorMsg: '',
     storeName: 'PERFUMES LA FÓRMULA',
     tagline: '',
@@ -98,13 +149,19 @@ window.PLF = window.PLF || {};
     bcvRate: 0,
     bcvSource: 'Tasa oficial BCV vigente',
     bcvUpdatedAt: '',
+    duoDiscountUSD: 0,
+    trioDiscountUSD: 0,
+    freeDeliveryMinUSD: 0,
+    storeOpen: true,
     configWarning: '',
+    referralCode: initReferralCode(),
     // Filtros de tienda
+    categoryFilter: 'all',
     familyFilter: 'all',
     genderFilter: 'all',
     occasionFilter: 'all',
     noteFilter: '',
-    sortBy: 'featured', // 'featured' | 'name' | 'fix' | 'code'
+    sortBy: 'featured',
     searchQuery: '',
     searchOpen: false,
     // Hero
@@ -133,26 +190,24 @@ window.PLF = window.PLF || {};
   };
 
   PLF.saveCart = function () {
-    try {
-      localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(PLF.state.cart));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(PLF.state.cart)); } catch (e) {}
   };
 
   PLF.saveCurrency = function () {
-    try {
-      localStorage.setItem(STORAGE_CURR_KEY, PLF.state.currency);
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_CURR_KEY, PLF.state.currency); } catch (e) {}
   };
 
   PLF.saveCustomerName = function () {
-    try {
-      localStorage.setItem(STORAGE_NAME_KEY, PLF.state.customerName);
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_NAME_KEY, PLF.state.customerName); } catch (e) {}
   };
 
-  // ===========================================================================
-  // HELPERS DE TAMAÑOS Y FRASCOS (DESDE POCKETBASE)
-  // ===========================================================================
+  PLF.normalizeGender = function (raw) {
+    const g = String(raw || '').trim().toLowerCase();
+    if (g === 'masculino' || g === 'caballero' || g === 'hombre') return 'Caballero';
+    if (g === 'femenino' || g === 'dama' || g === 'mujer') return 'Dama';
+    return 'Unisex';
+  };
+
   PLF.getSizeById = function (sizeId) {
     if (!sizeId) return null;
     return PLF.SIZES.find((s) => s.id === sizeId || s.slug === sizeId || s.label === sizeId) || null;
@@ -191,9 +246,6 @@ window.PLF = window.PLF || {};
     return PLF.PRESENTATIONS[presId] ? PLF.PRESENTATIONS[presId].priceUSD : 0;
   };
 
-  // ===========================================================================
-  // HELPERS PUROS
-  // ===========================================================================
   PLF.escapeHtml = function (str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')

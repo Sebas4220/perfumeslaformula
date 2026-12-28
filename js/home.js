@@ -1,9 +1,10 @@
 // =============================================================================
-// HOME.JS · Controlador de Inicio (Diseño Aprobado · Colores Oficiales de Marca)
+// HOME.JS · Controlador de Inicio v6.0 (Conectado 100% a PocketBase Relacional)
 // =============================================================================
 window.PLF = window.PLF || {};
 
 (function (PLF) {
+  let activeCategory = 'all';
   let activeGender = 'all';
 
   function renderBrandHero() {
@@ -25,14 +26,11 @@ window.PLF = window.PLF || {};
       }
     }
 
-    if (titleEl && slide && slide.title) {
-      titleEl.textContent = slide.title;
-    }
-    if (subEl && slide && slide.desc) {
-      subEl.textContent = slide.desc;
-    }
+    if (titleEl && slide && slide.title) titleEl.textContent = slide.title;
+    if (subEl && slide && slide.desc) subEl.textContent = slide.desc;
 
-    const spotFrag = (slide && slide.bottleId && PLF.FRAGRANCES.find((f) => f.id === slide.bottleId))
+    const spotFrag = (slide && slide.bottleId && PLF.FRAGRANCES.find((f) => f.id === slide.bottleId || f.pbId === slide.bottleId))
+      || PLF.FRAGRANCES.find((f) => f.isFeatured)
       || PLF.FRAGRANCES[0]
       || { id: 'featured', name: 'LA FÓRMULA', code: 'CS001', family: 'amaderado', fixBase: 5, imageUrl: '' };
 
@@ -64,12 +62,12 @@ window.PLF = window.PLF || {};
             ${PLF.getBottleSVG(spotFrag, 'extrait', 'card', false, false, { sizeLabel: sizeLbl })}
           </div>
           <div class="hfc-info">
-            <span class="hfc-kicker">Fragancia Destacada</span>
+            <span class="hfc-kicker">${spotFrag.categoryName ? `Destacada · ${PLF.escapeHtml(spotFrag.categoryName)}` : 'Fragancia Destacada'}</span>
             <span class="hfc-title">${codeStr}${PLF.escapeHtml(spotFrag.name)}</span>
             <span class="hfc-price">${priceLine}</span>
             <div class="hfc-meta-row">
               <span class="hfc-star">★★★★★</span>
-              <span>Extrait · ${PLF.escapeHtml(sizeLbl)}</span>
+              <span>${PLF.escapeHtml(spotFrag.gender)} · ${PLF.escapeHtml(sizeLbl)}</span>
             </div>
           </div>
         </article>
@@ -83,25 +81,29 @@ window.PLF = window.PLF || {};
     const grid = document.getElementById('homeUniversesGrid');
     if (!grid) return;
 
-    const universeCards = [
-      { id: 'amaderado', title: 'Amaderados & Oud' },
-      { id: 'dulce', title: 'Dulces & Gourmand' },
-      { id: 'fresco', title: 'Frescos & Cítricos' },
-      { id: 'floral', title: 'Florales & Rosas' },
-    ];
+    const activeFams = PLF.FAMILIES.filter((f) => f.id !== 'all').slice(0, 4);
+    const titleOverrides = {
+      amaderado: 'Amaderados & Oud',
+      dulce: 'Dulces & Gourmand',
+      fresco: 'Frescos & Cítricos',
+      floral: 'Florales & Rosas',
+      citrico: 'Cítricos & Vibrantes',
+    };
 
-    grid.innerHTML = universeCards.map((u) => {
+    grid.innerHTML = activeFams.map((u) => {
       const match = PLF.FRAGRANCES.find((f) => f.family === u.id || f.secondaryFamily === u.id)
-        || { id: `uni-${u.id}`, name: u.title.split(' ')[0].toUpperCase(), code: '', imageUrl: '' };
+        || { id: `uni-${u.id}`, name: u.singular.toUpperCase(), code: '', imageUrl: '' };
+      const title = titleOverrides[u.id] || u.label;
+      const visualHTML = u.imageUrl
+        ? `<img src="${u.imageUrl}" alt="${PLF.escapeHtml(title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />`
+        : `<div class="universe-tile-visual" aria-hidden="true">${PLF.getBottleSVG(match, 'extrait', 'hero')}</div>`;
 
       return `
-        <a class="universe-tile" data-family="${u.id}" href="tienda.html?familia=${u.id}">
-          <div class="universe-tile-visual" aria-hidden="true">
-            ${PLF.getBottleSVG(match, 'extrait', 'hero')}
-          </div>
+        <a class="universe-tile" data-family="${PLF.escapeHtml(u.iconKey || u.id)}" href="tienda.html?familia=${PLF.escapeHtml(u.id)}">
+          ${visualHTML}
           <div class="universe-tile-vignette" aria-hidden="true"></div>
           <div class="universe-tile-content">
-            <h3 class="universe-tile-title">${u.title}</h3>
+            <h3 class="universe-tile-title">${PLF.escapeHtml(title)}</h3>
             <span class="universe-tile-btn">Explorar Colección →</span>
           </div>
         </a>
@@ -123,8 +125,8 @@ window.PLF = window.PLF || {};
 
     if (pricesEl) {
       if (refP > 0) {
-        const duoTotal = Number((refP * 2).toFixed(2));
-        const trioTotal = Number((refP * 3).toFixed(2));
+        const duoTotal = Math.max(0, Number((refP * 2 - (PLF.state.duoDiscountUSD || 0)).toFixed(2)));
+        const trioTotal = Math.max(0, Number((refP * 3 - (PLF.state.trioDiscountUSD || 0)).toFixed(2)));
         pricesEl.innerHTML = `
           <span>DÚO (2× ${PLF.escapeHtml(sizeLbl)}) <strong>${PLF.fmtActive(duoTotal)}</strong></span>
           <span>TRÍO (3× ${PLF.escapeHtml(sizeLbl)}) <strong>${PLF.fmtActive(trioTotal)}</strong></span>
@@ -143,7 +145,7 @@ window.PLF = window.PLF || {};
 
     if (trayEl) {
       trayEl.innerHTML = `
-        <span class="duo-tray-seal">LA FÓRMULA</span>
+        <span class="duo-tray-seal">${PLF.escapeHtml(PLF.COMPANY.name)}</span>
         ${PLF.getBottleSVG(f1, 'essentiel', 'card', false, false, { sizeLabel: sizeLbl })}
         ${PLF.getBottleSVG(f2, 'extrait', 'card', false, true, { sizeLabel: sizeLbl })}
       `;
@@ -157,26 +159,49 @@ window.PLF = window.PLF || {};
     }
 
     if (preWaBtn) {
-      const cleanPhone = (PLF.state.whatsappNumber || '').replace(/[^0-9]/g, '');
-      const msg = encodeURIComponent(`Hola ${PLF.state.storeName}, quisiera una asesoría personalizada para elegir mi fragancia ideal.`);
+      const cleanPhone = (PLF.COMPANY.phoneWhatsapp || PLF.state.whatsappNumber || '').replace(/[^0-9]/g, '');
+      const msg = encodeURIComponent(`Hola ${PLF.COMPANY.name}, quisiera una asesoría personalizada para elegir mi fragancia ideal.`);
       preWaBtn.href = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
     }
   }
 
-  PLF.setHomeGender = function (genderId) {
-    activeGender = genderId;
-    renderBestSellersTabs();
+  PLF.setHomeCategory = function (catSlug) {
+    activeCategory = catSlug;
+    renderBestSellersFilters();
     renderBestSellersGrid();
   };
 
-  function renderBestSellersTabs() {
-    const host = document.getElementById('homeGenderTabs');
-    if (!host) return;
-    host.innerHTML = PLF.GENDERS.map((g) => `
-      <button type="button" class="bs-gender-btn ${activeGender === g.id ? 'is-active' : ''}" onclick="PLF.setHomeGender('${g.id}')">
-        ${g.label}
-      </button>
-    `).join('');
+  PLF.setHomeGender = function (genderId) {
+    activeGender = genderId;
+    renderBestSellersFilters();
+    renderBestSellersGrid();
+  };
+
+  function renderBestSellersFilters() {
+    const catHost = document.getElementById('homeCategoryTabs');
+    const genHost = document.getElementById('homeGenderTabs');
+
+    if (catHost) {
+      if (PLF.CATEGORIES.length > 0) {
+        catHost.style.display = 'flex';
+        const cats = [{ slug: 'all', name: 'Todas las líneas' }, ...PLF.CATEGORIES];
+        catHost.innerHTML = cats.map((c) => `
+          <button type="button" class="bs-cat-btn ${activeCategory === c.slug ? 'is-active' : ''}" onclick="PLF.setHomeCategory('${PLF.escapeHtml(c.slug)}')">
+            ${PLF.escapeHtml(c.name)}
+          </button>
+        `).join('');
+      } else {
+        catHost.style.display = 'none';
+      }
+    }
+
+    if (genHost) {
+      genHost.innerHTML = PLF.GENDERS.map((g) => `
+        <button type="button" class="bs-gender-btn ${activeGender === g.id ? 'is-active' : ''}" onclick="PLF.setHomeGender('${g.id}')">
+          ${g.label}
+        </button>
+      `).join('');
+    }
   }
 
   function renderBestSellersGrid() {
@@ -201,17 +226,19 @@ window.PLF = window.PLF || {};
       return;
     }
 
-    const list = activeGender === 'all'
-      ? PLF.FRAGRANCES
-      : PLF.FRAGRANCES.filter((f) => f.gender === activeGender);
+    const list = PLF.FRAGRANCES.filter((f) => {
+      if (activeCategory !== 'all' && f.categorySlug !== activeCategory) return false;
+      if (activeGender !== 'all' && f.gender !== activeGender) return false;
+      return true;
+    }).sort((a, b) => Number(b.isBestseller) - Number(a.isBestseller) || a.sortOrder - b.sortOrder);
 
     if (list.length === 0) {
       grid.innerHTML = '';
       empty.style.display = 'block';
       empty.innerHTML = `
-        <h3 class="empty-title">Sin fragancias en esta categoría</h3>
-        <p class="empty-text">Explora todas las fragancias disponibles en la tienda.</p>
-        <button type="button" class="btn-secondary" onclick="PLF.setHomeGender('all')">Ver todos</button>
+        <h3 class="empty-title">Sin fragancias en esta selección</h3>
+        <p class="empty-text">Prueba quitando el filtro o agrega productos desde el panel administrativo.</p>
+        <button type="button" class="btn-secondary" onclick="PLF.setHomeCategory('all'); PLF.setHomeGender('all')">Ver todos</button>
       `;
       return;
     }
@@ -224,12 +251,13 @@ window.PLF = window.PLF || {};
     renderBrandHero();
     renderUniverses();
     renderSplitPromoSection();
+    renderBestSellersFilters();
     renderBestSellersGrid();
   };
 
   window.addEventListener('DOMContentLoaded', () => {
     PLF.mountShell('home');
-    renderBestSellersTabs();
+    renderBestSellersFilters();
     renderUniverses();
 
     const params = new URLSearchParams(window.location.search);

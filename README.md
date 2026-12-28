@@ -1,13 +1,17 @@
-# PERFUMES LA FÓRMULA · Paquete listo para Vercel
+# PERFUMES LA FÓRMULA · Web Producción (GitHub + Vercel)
 
-## Estructura (raíz directa para Vercel)
-- `index.html` — Inicio (Hero, Universos, Dúo/Trío, Test, Destacados)
-- `tienda.html` — Tienda directa con buscador, familias, género y drawer de filtros
-- `config.js` — URL pública HTTPS de tu PocketBase (`PB_URL`)
-- `vercel.json` — Configuración de rutas y caché para Vercel
-- `css/` y `js/` — Estilos y lógica modular
+## Configuración incluida
+- **Tipografía única:** `Montserrat` estrictamente en `300` (Light) y `700` (Bold) en toda la web y panel administrativo.
+- **Backend conectado (`config.js`):** `https://t7c2swnuri0flye.pwz5.pbcloud.app`
+- **Rutas limpias (`vercel.json`):** `/` (Inicio), `/tienda` (Catálogo), `/admin` (Panel Administrativo y Reportes).
 
-## Pasos rápidos
-1. Hospeda tu PocketBase en la nube (con HTTPS) y exporta/importa tus colecciones (`store_config`, `fragrances`, `hero_slides`, `sizes`, `bottles`, `orders`).
-2. Abre `config.js` y pega tu URL pública HTTPS en `PB_URL` (sin barra `/` al final).
-3. Sube esta carpeta a un repositorio en GitHub e impórtalo en Vercel (Framework Preset: `Other`, Build Command vacío, Output Directory `.`).
+## Despliegue rápido en GitHub + Vercel
+```bash
+git init
+git add .
+git commit -m "Lanzamiento Perfumes La Formula v6.1"
+git branch -M main
+git remote add origin https://github.com/TU-USUARIO/perfumes-la-formula-web.git
+git push -u origin main
+```
+Luego importa el repositorio en **vercel.com** con **Framework Preset: `Other`** (Build Command vacío, Output Directory `.`) y pulsa **Deploy**.
